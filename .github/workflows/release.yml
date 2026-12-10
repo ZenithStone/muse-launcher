@@ -1,0 +1,107 @@
+name: Build & Release (Windows + macOS Apple Silicon)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: '是否同时发布到 GitHub Releases（留空则仅生成可下载的构建产物）'
+        type: boolean
+        default: false
+      release_tag:
+        description: '自定义发布版本号（勾选发布时填写，例如 v0.2.4）'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows (x64)
+            os: windows-latest
+            artifact_name: muse-launcher-windows-x64
+            build_cmd: npx electron-builder --win
+            files: |
+              dist/MuseLauncher-Setup-*.exe
+          - name: macOS (Apple Silicon arm64)
+            os: macos-latest
+            artifact_name: muse-launcher-macos-arm64
+            build_cmd: npx electron-builder --mac --arm64
+            files: |
+              dist/MuseLauncher-*-arm64.dmg
+              dist/MuseLauncher-*-arm64.zip
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint & Build Electron bundles
+        run: |
+          npm run lint
+          npm run build
+
+      - name: Package installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: ${{ matrix.build_cmd }}
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_release == true && inputs.release_tag != '')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: muse-launcher-windows-x64
+          path: release-files
+
+      - name: Download macOS artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: muse-launcher-macos-arm64
+          path: release-files
+
+      - name: Create Release & Upload Installers
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+          name: Muse 多账号启动器 ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+          body: |
+            ### 双系统安装包下载
+            - **Windows (x64)**：`MuseLauncher-Setup-*.exe`
+            - **macOS (Apple Silicon M1/M2/M3/M4/M5/M6)**：`MuseLauncher-*-arm64.dmg`
+
+            > **macOS 首次打开提示**：由于未配置 Apple 付费开发者证书公证，拖入「应用程序」后若系统提示“已损坏”或无法验证开发者，请在 macOS 终端运行一次以下命令即可永久正常打开：
+            > ```bash
+            > xattr -cr /Applications/MuseLauncher.app
+            > ```
+          files: release-files/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

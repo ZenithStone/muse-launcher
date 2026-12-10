@@ -1,0 +1,37 @@
+appId: com.zenith.muselauncher
+productName: MuseLauncher
+directories:
+  buildResources: resources
+  output: dist
+files:
+  - out/**
+  - resources/icon.ico
+  - resources/icon.png
+  - package.json
+asarUnpack:
+  - resources/**
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: resources/icon.ico
+  executableName: MuseLauncher
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Muse 多账号启动器
+  artifactName: MuseLauncher-Setup-${version}.${ext}
+mac:
+  target:
+    - target: dmg
+      arch: [arm64]
+    - target: zip
+      arch: [arm64]
+  icon: resources/icon.png
+  category: public.app-category.productivity
+  artifactName: MuseLauncher-${version}-${arch}.${ext}
+  identity: null
+dmg:
+  title: Muse 多账号启动器 ${version}
+npmRebuild: false

@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+
+/* Preset #6: Magic UI / Apple 惊艳展示风 — 默认 Apple 银白浅色模式 */
+:root,
+[data-apple-theme='apple-light'] {
+  --a-backdrop: #f5f5f7;
+  --a-glass: rgba(255, 255, 255, 0.78);
+  --a-surface: #ffffff;
+  --a-surface-subtle: #f5f5f7;
+  --a-hero-dark: #1d1d1f;
+  --a-hero-dark-fg: #ffffff;
+  --a-hero-dark-muted: #a1a1a6;
+  --a-border: rgba(0, 0, 0, 0.065);
+  --a-border-strong: rgba(0, 0, 0, 0.13);
+  --a-text: #1d1d1f;
+  --a-muted: #6e6e73;
+  --a-subtle: #86868b;
+  --a-cta: #1d1d1f;
+  --a-cta-fg: #ffffff;
+  --a-accent: #4f46e5;
+  --a-accent-soft: rgba(79, 70, 229, 0.08);
+  --a-hover: rgba(0, 0, 0, 0.035);
+  --a-active: rgba(0, 0, 0, 0.06);
+  --a-shadow-card: 0 2px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --a-shadow-float: 0 22px 52px rgba(0, 0, 0, 0.13), 0 4px 14px rgba(0, 0, 0, 0.05);
+  --a-spotlight: rgba(79, 70, 229, 0.065);
+}
+
+/* Preset #6: Magic UI / Apple 惊艳展示风 — 深空暗黑模式 */
+[data-apple-theme='apple-dark'] {
+  --a-backdrop: #09090b;
+  --a-glass: rgba(24, 24, 27, 0.76);
+  --a-surface: #131316;
+  --a-surface-subtle: #1c1c21;
+  --a-hero-dark: #1b1b22;
+  --a-hero-dark-fg: #f5f5f7;
+  --a-hero-dark-muted: #9ca3af;
+  --a-border: rgba(255, 255, 255, 0.08);
+  --a-border-strong: rgba(255, 255, 255, 0.16);
+  --a-text: #f5f5f7;
+  --a-muted: #a1a1aa;
+  --a-subtle: #71717a;
+  --a-cta: #f5f5f7;
+  --a-cta-fg: #1d1d1f;
+  --a-accent: #818cf8;
+  --a-accent-soft: rgba(129, 140, 248, 0.14);
+  --a-hover: rgba(255, 255, 255, 0.05);
+  --a-active: rgba(255, 255, 255, 0.09);
+  --a-shadow-card: 0 6px 24px rgba(0, 0, 0, 0.3);
+  --a-shadow-float: 0 26px 64px rgba(0, 0, 0, 0.6);
+  --a-spotlight: rgba(129, 140, 248, 0.11);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--a-backdrop);
+  color: var(--a-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter',
+    'Segoe UI Variable', 'PingFang SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.apple-card {
+  background: var(--a-surface);
+  border: 1px solid var(--a-border);
+  border-radius: 18px;
+  box-shadow: var(--a-shadow-card);
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.apple-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--a-border-strong);
+}
+
+.apple-glass {
+  background: var(--a-glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--a-border);
+}
+
+.apple-pill-cta {
+  background: var(--a-cta);
+  color: var(--a-cta-fg);
+  border-radius: 9999px;
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 160ms ease;
+}
+.apple-pill-cta:hover {
+  opacity: 0.9;
+}
+.apple-pill-cta:active {
+  transform: scale(0.97);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--a-border-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
