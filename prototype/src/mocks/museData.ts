@@ -104,7 +104,7 @@ export const INITIAL_GROUPS: AccountGroup[] = [
 ]
 
 export const INITIAL_SETTINGS: LauncherSettings = {
-  downloadRoot: 'C:\\Users\\Zenith\\Downloads\\MuseLauncher',
+  downloadRoot: 'C:\\Users\\YourName\\Downloads\\MuseLauncher',
   restoreOnStartup: true,
   notifyOnDownload: true,
   autoSleepMinutes: 30,

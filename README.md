@@ -4,6 +4,8 @@
 
 核心基于 Electron `session.fromPartition` 实现账号间 Cookie、LocalStorage、IndexedDB 与缓存的**物理级隔离**，让你在一个应用内同时登录并管理多个 Muse 账号，重启后自动保持登录态，无需反复退出重登。
 
+> **免责声明**：本项目为个人开源开发的非官方第三方桌面多窗口容器，与 Muse / Meta 官方不存在任何隶属、授权或合作关系。应用仅提供本地浏览器会话隔离与效率辅助，不收集或存储任何账号密码，不含指纹伪装、自动化群控或绕过风控功能。使用前请确保遵守目标平台的用户协议。
+
 ---
 
 ## 核心功能
@@ -45,7 +47,10 @@
 - **Windows (x64)**：`MuseLauncher-Setup-x.y.z.exe`（NSIS 安装程序）
 - **macOS (Apple Silicon M1/M2/M3/M4/M5/M6)**：`MuseLauncher-x.y.z-arm64.dmg`（或 `.zip`）
 
-> **macOS 首次打开提示**：由于个人构建未配置苹果付费开发者公证，拖入「应用程序」后若系统提示“已损坏”或“无法验证开发者”，在终端执行一次以下命令即可永久正常打开（详见 [MAC_INSTALL.md](./MAC_INSTALL.md)）：
+> **关于安装包安全提示（未配置商业代码签名）**：
+> - 本项目为个人免费开源软件，未购买 Apple / Microsoft 付费代码签名证书，首次安装运行可能触发 **Windows SmartScreen**（点击「更多信息 → 仍要运行」）或 **macOS 门禁拦截**。
+> - 所有 Release 安装包均由本仓库 [GitHub Actions](./.github/workflows/release.yml) 直接从当前公开源码云端自动编译发布，你可随时在 **Actions** 页面核对每次构建日志，或按下方步骤本地自行编译。
+> - **macOS 首次打开**：拖入「应用程序」后若提示“已损坏”或“无法验证开发者”，在终端执行一次以下命令即可永久正常打开（详见 [MAC_INSTALL.md](./MAC_INSTALL.md)）：
 > ```bash
 > xattr -cr /Applications/MuseLauncher.app
 > ```
@@ -137,3 +142,9 @@ npm run proto:dev
   - macOS：`~/Library/Application Support/MuseLauncher`
 - **隐私与安全**：本应用不保存任何账号密码，所有登录态由站点自身 Cookie 维持在各账号专属本地分区中；配置导出功能主动剥离所有凭证数据。
 - **使用合规**：本工具仅提供浏览器会话隔离与效率辅助，不含指纹伪装或绕过风控功能，多账号使用请遵守目标平台的用户协议。
+
+---
+
+## 开源协议
+
+本项目基于 [MIT License](./LICENSE) 开源发布。软件按“原样（AS IS）”提供，使用风险由使用者自行承担。
