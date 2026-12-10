@@ -31,7 +31,6 @@ mac:
   icon: resources/icon.png
   category: public.app-category.productivity
   artifactName: MuseLauncher-${version}-${arch}.${ext}
-  identity: null
 dmg:
   title: Muse 多账号启动器 ${version}
 npmRebuild: false

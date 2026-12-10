@@ -1,7 +1,7 @@
 {
   "name": "muse-launcher",
   "productName": "Muse 多账号启动器",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "在一个应用里同时登录多个 muse.ai 账号的启动器",
   "main": "./out/main/index.js",
   "author": "Zenith",

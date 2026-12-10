@@ -29,13 +29,13 @@ jobs:
           - name: Windows (x64)
             os: windows-latest
             artifact_name: muse-launcher-windows-x64
-            build_cmd: npx electron-builder --win
+            build_cmd: npx electron-builder --win --publish never
             files: |
               dist/MuseLauncher-Setup-*.exe
           - name: macOS (Apple Silicon arm64)
             os: macos-latest
             artifact_name: muse-launcher-macos-arm64
-            build_cmd: npx electron-builder --mac --arm64
+            build_cmd: npx electron-builder --mac --arm64 --publish never
             files: |
               dist/MuseLauncher-*-arm64.dmg
               dist/MuseLauncher-*-arm64.zip
