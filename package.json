@@ -1,7 +1,7 @@
 {
   "name": "muse-launcher",
   "productName": "Muse 多账号启动器",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "在一个应用里同时登录多个 muse.ai 账号的启动器",
   "main": "./out/main/index.js",
   "author": "Zenith",
@@ -15,9 +15,9 @@
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "lint": "eslint .",
     "format": "prettier --write src",
-    "dist": "npm run build && electron-builder --win",
-    "dist:win": "npm run build && electron-builder --win",
-    "dist:mac": "npm run build && electron-builder --mac --arm64",
+    "dist": "npm run build && electron-builder --win --publish never",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "dist:mac": "npm run build && electron-builder --mac --arm64 --publish never",
     "proto:dev": "vite --config prototype/vite.config.ts",
     "proto:build": "tsc --noEmit -p prototype/tsconfig.json && vite build --config prototype/vite.config.ts"
   },
