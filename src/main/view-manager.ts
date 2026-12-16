@@ -19,7 +19,8 @@ import {
   broadcast,
   createDetachedWindow,
   getDetachedWindow,
-  getMainWindow
+  getMainWindow,
+  isWindowImmersive
 } from './window-manager'
 
 interface Entry {
@@ -98,7 +99,7 @@ function layout(host: BrowserWindow): void {
 
   // 单页专注模式 / 独立窗口模式：自动恢复 100% 原始缩放比例
   const bounds = hostBounds.get(host) ?? (host === main ? mainBounds : undefined)
-  const radius = host.isFullScreen() ? 0 : 16
+  const radius = isWindowImmersive(host) ? 0 : 16
   for (const [id, e] of entries) {
     if (e.host !== host) continue
     const shouldShow = !hidden && (host !== main || id === activeId)

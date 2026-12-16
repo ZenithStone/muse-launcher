@@ -87,6 +87,12 @@ export interface Bounds {
   height: number
 }
 
+/** 窗口全屏状态：区分系统原生全屏（如 macOS 绿灯全屏）与沉浸式专注全屏 */
+export interface WindowFullscreenState {
+  immersive: boolean
+  native: boolean
+}
+
 export interface WindowState {
   main?: Bounds & { maximized?: boolean }
   detached: Record<string, Bounds>

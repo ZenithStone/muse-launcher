@@ -28,7 +28,9 @@ export default function App() {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sidebarCollapsed') === '1')
   const [mainMode, setMainMode] = useState<MainMode>('single')
   const [activeGroupId, setActiveGroupId] = useState<string>('all')
-  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [fullscreenState, setFullscreenState] = useState({ immersive: false, native: false })
+  const isFullscreen = fullscreenState.immersive
+  const isNativeFullscreen = fullscreenState.native
 
   const [accountDialog, setAccountDialog] = useState<{
     open: boolean
@@ -96,7 +98,7 @@ export default function App() {
       else if (e.type === 'spotlight') setSpotlightOpen((v) => !v)
       else if (e.type === 'switch' || e.type === 'focus-account') setMainMode('single')
     })
-    const offFs = api.window.onFullscreenChanged((fs) => setIsFullscreen(fs))
+    const offFs = api.window.onFullscreenChanged((fs) => setFullscreenState(fs))
     return () => {
       offMenu()
       offGrpMenu()
@@ -137,6 +139,7 @@ export default function App() {
       {!isFullscreen && (
         <Sidebar
           collapsed={collapsed}
+          nativeFullscreen={isNativeFullscreen}
           mainMode={accounts.length > 0 ? mainMode : 'single'}
           activeGroupId={activeGroupId}
           onSelectMode={(m) => {

@@ -29,6 +29,7 @@ type DragPayload = { type: 'account'; id: string } | { type: 'group'; id: string
 
 interface Props {
   collapsed: boolean
+  nativeFullscreen?: boolean
   mainMode: MainMode
   activeGroupId: string
   onSelectMode: (mode: MainMode) => void
@@ -46,6 +47,7 @@ interface Props {
 
 export function Sidebar({
   collapsed,
+  nativeFullscreen = false,
   mainMode,
   activeGroupId,
   onSelectMode,
@@ -135,11 +137,11 @@ export function Sidebar({
         collapsed ? 'w-[68px]' : 'w-[274px]'
       )}
     >
-      {/* 顶部品牌区（可拖动窗口；macOS 顶部留出左上角红黄绿交通灯空间） */}
+      {/* 顶部品牌区（可拖动窗口；macOS 非全屏时顶部留出左上角红黄绿交通灯空间） */}
       <div
         className={cn(
           'drag flex shrink-0 items-center justify-between',
-          isMac ? 'mt-7 h-10' : 'h-12',
+          isMac && !nativeFullscreen ? 'mt-7 h-10' : 'h-12',
           collapsed ? 'justify-center' : 'px-4'
         )}
       >

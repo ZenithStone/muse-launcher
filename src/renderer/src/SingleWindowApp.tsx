@@ -10,14 +10,16 @@ import { useViews } from '@/store/views'
 export default function SingleWindowApp({ accountId }: { accountId: string }) {
   const account = useAccounts((s) => s.accounts.find((a) => a.id === accountId))
   const state = useViews((s) => s.states[accountId])
-  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [fullscreenState, setFullscreenState] = useState({ immersive: false, native: false })
+  const isFullscreen = fullscreenState.immersive
+  const isNativeFullscreen = fullscreenState.native
 
   useEffect(() => {
     document.title = account ? `${account.name} · Muse` : 'Muse'
   }, [account])
 
   useEffect(() => {
-    return api.window.onFullscreenChanged((fs) => setIsFullscreen(fs))
+    return api.window.onFullscreenChanged((fs) => setFullscreenState(fs))
   }, [])
 
   return (
@@ -27,7 +29,12 @@ export default function SingleWindowApp({ accountId }: { accountId: string }) {
       {isFullscreen ? (
         <FullscreenTopBar title={account?.name ?? 'Muse 独立窗口'} />
       ) : (
-        <Toolbar account={account} state={state} mode="single" />
+        <Toolbar
+          account={account}
+          state={state}
+          mode="single"
+          nativeFullscreen={isNativeFullscreen}
+        />
       )}
       <ContentViewport fullscreen={isFullscreen} />
     </div>

@@ -2,7 +2,13 @@ import { BrowserWindow, type WebContents } from 'electron'
 import { IPC, type ShortcutEvent } from '@shared/ipc-channels'
 import { accountService } from './account-service'
 import { viewManager } from './view-manager'
-import { getMainWindow, setWindowFullScreen, toggleWindowFullScreen } from './window-manager'
+import {
+  getMainWindow,
+  isWindowImmersive,
+  setWindowImmersive,
+  toggleWindowImmersive,
+  toggleWindowNativeFullScreen
+} from './window-manager'
 
 const lastEscAt = new WeakMap<BrowserWindow, number>()
 
@@ -30,19 +36,22 @@ export function bindShortcuts(wc: WebContents, getAccountId: () => string | unde
       getMainWindow()
     let handled = true
 
-    if (
-      key === 'F11' ||
-      (ctrl && input.shift && key.toLowerCase() === 'f') ||
-      (process.platform === 'darwin' && input.control && input.meta && key.toLowerCase() === 'f')
+    if (key === 'F11' || (ctrl && input.shift && key.toLowerCase() === 'f')) {
+      if (hostWin) toggleWindowImmersive(hostWin)
+    } else if (
+      process.platform === 'darwin' &&
+      input.control &&
+      input.meta &&
+      key.toLowerCase() === 'f'
     ) {
-      if (hostWin) toggleWindowFullScreen(hostWin)
-    } else if (key === 'Escape' && hostWin?.isFullScreen()) {
-      // 全屏下连按两次 Esc（450ms 内）退出全屏，单次 Esc 透传给网页避免误触
+      if (hostWin) toggleWindowNativeFullScreen(hostWin)
+    } else if (key === 'Escape' && hostWin && isWindowImmersive(hostWin)) {
+      // 沉浸全屏下连按两次 Esc（450ms 内）退出沉浸全屏，单次 Esc 透传给网页避免误触
       const now = Date.now()
       const prev = lastEscAt.get(hostWin) ?? 0
       if (now - prev <= 450) {
         lastEscAt.delete(hostWin)
-        setWindowFullScreen(hostWin, false)
+        setWindowImmersive(hostWin, false)
       } else {
         lastEscAt.set(hostWin, now)
         handled = false

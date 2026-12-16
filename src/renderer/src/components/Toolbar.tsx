@@ -25,6 +25,7 @@ interface Props {
   account?: Account
   state?: ViewState
   mode: 'main' | 'single'
+  nativeFullscreen?: boolean
   mainMode?: MainMode
   onSelectMainMode?: (m: MainMode) => void
   onOpenDownloads?: () => void
@@ -60,6 +61,7 @@ export function Toolbar({
   account,
   state,
   mode,
+  nativeFullscreen = false,
   mainMode = 'single',
   onSelectMainMode,
   onOpenDownloads,
@@ -78,7 +80,11 @@ export function Toolbar({
   return (
     <header
       className={`drag relative flex h-12 shrink-0 items-center gap-1.5 ${
-        isMac ? (mode === 'single' ? 'pr-1.5 pl-[74px]' : 'pr-1.5 pl-1') : 'pr-[146px] pl-1'
+        isMac
+          ? mode === 'single' && !nativeFullscreen
+            ? 'pr-1.5 pl-[74px]'
+            : 'pr-1.5 pl-1'
+          : 'pr-[146px] pl-1'
       }`}
     >
       {mode === 'single' && account && (
@@ -230,7 +236,7 @@ export function Toolbar({
       {/* 沉浸式全屏入口按钮（主窗口与独立小窗均支持） */}
       <button
         type="button"
-        title="沉浸式全屏模式 (F11 / Ctrl+Shift+F)"
+        title={isMac ? '沉浸式全屏模式 (⌘+Shift+F / F11)' : '沉浸式全屏模式 (F11 / Ctrl+Shift+F)'}
         onClick={() => api.window.toggleFullscreen()}
         className="no-drag inline-flex size-8 items-center justify-center rounded-full border border-[var(--a-border)] bg-[var(--a-surface)] text-[var(--a-muted)] shadow-[var(--a-shadow-card)] transition-colors hover:border-[var(--a-border-strong)] hover:text-[var(--a-text)]"
       >

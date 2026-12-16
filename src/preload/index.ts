@@ -16,7 +16,8 @@ import type {
   ImportSummary,
   NavAction,
   Settings,
-  ViewState
+  ViewState,
+  WindowFullscreenState
 } from '@shared/types'
 
 /** 订阅主进程事件，返回取消订阅函数 */
@@ -123,7 +124,7 @@ const api = {
   window: {
     toggleFullscreen: (): void => ipcRenderer.send(IPC.windowToggleFullscreen),
     setFullscreen: (flag: boolean): void => ipcRenderer.send(IPC.windowSetFullscreen, flag),
-    onFullscreenChanged: (cb: (isFullscreen: boolean) => void) =>
+    onFullscreenChanged: (cb: (state: WindowFullscreenState) => void) =>
       on(IPC.windowFullscreenChanged, cb)
   },
 

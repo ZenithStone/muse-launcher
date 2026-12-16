@@ -2,7 +2,7 @@ import { app, BrowserWindow, screen } from 'electron'
 import { join } from 'node:path'
 import { APP_NAME, THEME_CHROME, TITLEBAR_HEIGHT } from '@shared/constants'
 import { IPC } from '@shared/ipc-channels'
-import type { Bounds, ThemeMode } from '@shared/types'
+import type { Bounds, ThemeMode, WindowFullscreenState } from '@shared/types'
 import { db } from './store'
 
 let mainWindow: BrowserWindow | null = null
@@ -76,23 +76,62 @@ export function applyThemeToWindows(theme: ThemeMode): void {
   }
 }
 
-/** 绑定系统全屏状态变化广播，供壳界面切换沉浸式布局 */
+const immersiveWindows = new WeakSet<BrowserWindow>()
+/** 记录进入沉浸全屏前是否原本处于非原生全屏，以便退出沉浸时同步还原窗口状态 */
+const immersiveEnteredNative = new WeakSet<BrowserWindow>()
+
+function pushFullscreenState(win: BrowserWindow): void {
+  if (win.isDestroyed()) return
+  const state: WindowFullscreenState = {
+    immersive: immersiveWindows.has(win),
+    native: win.isFullScreen()
+  }
+  win.webContents.send(IPC.windowFullscreenChanged, state)
+}
+
+/** 绑定系统全屏状态变化广播：原生全屏（如 macOS 绿灯）保持完整界面，退出原生全屏时同步退出沉浸模式 */
 function bindFullscreenEvents(win: BrowserWindow): void {
-  const push = (): void => {
-    if (!win.isDestroyed()) {
-      win.webContents.send(IPC.windowFullscreenChanged, win.isFullScreen())
+  win.on('enter-full-screen', () => pushFullscreenState(win))
+  win.on('leave-full-screen', () => {
+    immersiveWindows.delete(win)
+    immersiveEnteredNative.delete(win)
+    pushFullscreenState(win)
+  })
+}
+
+export function isWindowImmersive(win: BrowserWindow): boolean {
+  return !win.isDestroyed() && immersiveWindows.has(win)
+}
+
+export function setWindowImmersive(win: BrowserWindow, flag: boolean): void {
+  if (win.isDestroyed()) return
+  const currentlyImmersive = immersiveWindows.has(win)
+  if (flag === currentlyImmersive) return
+
+  if (flag) {
+    if (!win.isFullScreen()) {
+      immersiveEnteredNative.add(win)
+      win.setFullScreen(true)
+    } else {
+      immersiveEnteredNative.delete(win)
+    }
+    immersiveWindows.add(win)
+  } else {
+    immersiveWindows.delete(win)
+    if (immersiveEnteredNative.has(win)) {
+      immersiveEnteredNative.delete(win)
+      if (win.isFullScreen()) win.setFullScreen(false)
     }
   }
-  win.on('enter-full-screen', push)
-  win.on('leave-full-screen', push)
+  pushFullscreenState(win)
 }
 
-export function setWindowFullScreen(win: BrowserWindow, flag: boolean): void {
+export function toggleWindowImmersive(win: BrowserWindow): void {
   if (win.isDestroyed()) return
-  win.setFullScreen(flag)
+  setWindowImmersive(win, !immersiveWindows.has(win))
 }
 
-export function toggleWindowFullScreen(win: BrowserWindow): void {
+export function toggleWindowNativeFullScreen(win: BrowserWindow): void {
   if (win.isDestroyed()) return
   win.setFullScreen(!win.isFullScreen())
 }

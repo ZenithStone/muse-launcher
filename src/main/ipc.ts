@@ -27,8 +27,8 @@ import { viewManager } from './view-manager'
 import {
   applyThemeToWindows,
   broadcast,
-  setWindowFullScreen,
-  toggleWindowFullScreen
+  setWindowImmersive,
+  toggleWindowImmersive
 } from './window-manager'
 
 function hostOf(e: IpcMainEvent | IpcMainInvokeEvent): BrowserWindow | null {
@@ -162,11 +162,11 @@ export function registerIpc(): void {
   )
   ipcMain.on(IPC.windowToggleFullscreen, (e) => {
     const host = hostOf(e)
-    if (host) toggleWindowFullScreen(host)
+    if (host) toggleWindowImmersive(host)
   })
   ipcMain.on(IPC.windowSetFullscreen, (e, flag: boolean) => {
     const host = hostOf(e)
-    if (host) setWindowFullScreen(host, flag)
+    if (host) setWindowImmersive(host, flag)
   })
   ipcMain.on(IPC.viewSetVisible, (e, visible: boolean) => {
     const host = hostOf(e)
